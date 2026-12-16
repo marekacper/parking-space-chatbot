@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS reservations (
 
 PARKING_CONFIG_SQL = """
 CREATE TABLE IF NOT EXISTS parking_config (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
     capacity INTEGER NOT NULL
 )
 """
@@ -29,12 +30,31 @@ CREATE TABLE IF NOT EXISTS prices (
 )
 """
 
+DEFAULT_CAPACITY = 1000
+DEFAULT_PRICES = [
+    (0, 8.0),
+    (1, 8.0),
+    (2, 8.0),
+    (3, 8.0),
+    (4, 10.0),
+    (5, 12.0),
+    (6, 12.0),
+]
+
 
 def init_db(db_path=DB_PATH):
     conn = sqlite3.connect(db_path)
     conn.execute(RESERVATIONS_SQL)
     conn.execute(PARKING_CONFIG_SQL)
     conn.execute(PRICES_SQL)
+    conn.execute(
+        'INSERT OR IGNORE INTO parking_config (id, capacity) VALUES (?, ?)',
+        (1, DEFAULT_CAPACITY),
+    )
+    conn.executemany(
+        'INSERT OR IGNORE INTO prices (weekday, price_per_hour) VALUES (?, ?)',
+        DEFAULT_PRICES,
+    )
     conn.commit()
     conn.close()
 

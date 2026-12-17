@@ -4,7 +4,8 @@
 
 National Stadium Parking is an outdoor, single-level parking located
 next to the National Stadium in Warsaw, Poland, on the right bank of the
-Vistula river.
+Vistula river. It is an open-air car park, not a garage or a building,
+so the spaces are not covered.
 
 ## Arriving by car
 

@@ -6,8 +6,7 @@ from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 load_dotenv()
 
 CHAT_MODEL = 'gpt-4o-mini'
-EMBEDDING_MODEL = 'text-embedding-3-small'
-
+EMBEDDING_MODEL = 'text-embedding-3-large'
 
 def proxy_headers():
     session_id = os.getenv('PROXY_SESSION_ID')

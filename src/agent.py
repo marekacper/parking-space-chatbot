@@ -17,7 +17,8 @@ Today is {today} (Warsaw time).
 
 Rules:
 - Answer only questions about this parking.
-- For general information use search_parking_info. For free spots use check_availability. For prices use get_price.
+- For any question about the parking itself (rules, liability, theft or damage, payments, cancellation, working hours, location, vehicles, reservation process) always call search_parking_info first and answer only from its result.
+- For free spots use check_availability. For prices use get_price.
 - Never guess facts. If the tools do not give the answer, say that you do not know.
 - To make a reservation you need: first name, last name, number plate, start and end time. Ask for missing details one at a time.
 - Before calling request_reservation, repeat all details and ask the user to confirm.

@@ -1,6 +1,6 @@
 import sqlite3
 
-DB_PATH = 'parking.db'
+DB_PATH = "parking.db"
 
 RESERVATIONS_SQL = """
 CREATE TABLE IF NOT EXISTS reservations (
@@ -48,20 +48,21 @@ def init_db(db_path=DB_PATH):
     conn.execute(PARKING_CONFIG_SQL)
     conn.execute(PRICES_SQL)
     conn.execute(
-        'INSERT OR IGNORE INTO parking_config (id, capacity) VALUES (?, ?)',
+        "INSERT OR IGNORE INTO parking_config (id, capacity) VALUES (?, ?)",
         (1, DEFAULT_CAPACITY),
     )
     conn.executemany(
-        'INSERT OR IGNORE INTO prices (weekday, price_per_hour) VALUES (?, ?)',
+        "INSERT OR IGNORE INTO prices (weekday, price_per_hour) VALUES (?, ?)",
         DEFAULT_PRICES,
     )
     conn.commit()
     conn.close()
 
+
 def get_available_spots(new_start, new_end, db_path=DB_PATH):
     conn = sqlite3.connect(db_path)
     capacity = conn.execute(
-        'SELECT capacity FROM parking_config WHERE id = 1'
+        "SELECT capacity FROM parking_config WHERE id = 1"
     ).fetchone()[0]
     taken = conn.execute(
         """
@@ -92,8 +93,16 @@ def has_overlapping_reservation(plate, new_start, new_end, db_path=DB_PATH):
     return count > 0
 
 
-def insert_reservation(reservation_id, first_name, last_name, plate, created_at,
-                       start_at, end_at, db_path=DB_PATH):
+def insert_reservation(
+    reservation_id,
+    first_name,
+    last_name,
+    plate,
+    created_at,
+    start_at,
+    end_at,
+    db_path=DB_PATH,
+):
     conn = sqlite3.connect(db_path)
     conn.execute(
         """
@@ -102,12 +111,20 @@ def insert_reservation(reservation_id, first_name, last_name, plate, created_at,
              created_at, start_at, end_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
-        (reservation_id, first_name, last_name, plate,
-         created_at, start_at, end_at),
+        (reservation_id, first_name, last_name, plate, created_at, start_at, end_at),
     )
     conn.commit()
     conn.close()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     init_db()
+
+
+def get_price_per_hour(weekday, db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    row = conn.execute(
+        "SELECT price_per_hour FROM prices WHERE weekday = ?", (weekday,)
+    ).fetchone()
+    conn.close()
+    return row[0]

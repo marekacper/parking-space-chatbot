@@ -1,0 +1,52 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from langchain.agents import create_agent
+from langgraph.checkpoint.memory import InMemorySaver
+
+from src.config import get_chat_model
+from src.tools import (
+    check_availability,
+    get_price,
+    request_reservation,
+    search_parking_info,
+)
+
+SYSTEM_PROMPT = """You are the assistant of National Stadium Parking in Warsaw.
+Today is {today} (Warsaw time).
+
+Rules:
+- Answer only questions about this parking.
+- For general information use search_parking_info. For free spots use check_availability. For prices use get_price.
+- Never guess facts. If the tools do not give the answer, say that you do not know.
+- To make a reservation you need: first name, last name, number plate, start and end time. Ask for missing details one at a time.
+- Before calling request_reservation, repeat all details and ask the user to confirm.
+- After creating a reservation, tell the user the reservation number and that the administrator still has to confirm it."""
+
+
+def build_agent():
+    today = datetime.now(ZoneInfo('Europe/Warsaw')).strftime('%A, %Y-%m-%d %H:%M')
+    tools = [search_parking_info, check_availability, get_price, request_reservation]
+    agent = create_agent(
+        model=get_chat_model(),
+        tools=tools,
+        system_prompt=SYSTEM_PROMPT.format(today=today),
+        checkpointer=InMemorySaver(),
+    )
+    return agent
+
+
+def chat():
+    agent = build_agent()
+    config = {'configurable': {'thread_id': 'terminal-chat'}}
+
+    while True:
+        text = input('You: ')
+        if text == 'exit':
+            break
+        result = agent.invoke({'messages': [{'role': 'user', 'content': text}]}, config)
+        print('Bot:', result['messages'][-1].content)
+
+
+if __name__ == '__main__':
+    chat()

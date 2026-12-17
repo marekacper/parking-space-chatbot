@@ -2,7 +2,7 @@ import weaviate
 
 from src.config import get_embeddings
 
-def search_docs(question, limit=3):
+def search_docs(question, limit=5):
     vector = get_embeddings().embed_query(question)
     
     client = weaviate.connect_to_local()

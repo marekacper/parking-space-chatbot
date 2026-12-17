@@ -76,5 +76,38 @@ def get_available_spots(new_start, new_end, db_path=DB_PATH):
     return capacity - taken
 
 
+def has_overlapping_reservation(plate, new_start, new_end, db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    count = conn.execute(
+        """
+        SELECT COUNT(*) FROM reservations
+        WHERE plate_number = ?
+          AND start_at < ?
+          AND end_at > ?
+          AND status IN ('pending', 'confirmed')
+        """,
+        (plate, new_end, new_start),
+    ).fetchone()[0]
+    conn.close()
+    return count > 0
+
+
+def insert_reservation(reservation_id, first_name, last_name, plate, created_at,
+                       start_at, end_at, db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        """
+        INSERT INTO reservations
+            (reservation_id, first_name, last_name, plate_number,
+             created_at, start_at, end_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (reservation_id, first_name, last_name, plate,
+         created_at, start_at, end_at),
+    )
+    conn.commit()
+    conn.close()
+
+
 if __name__ == '__main__':
     init_db()

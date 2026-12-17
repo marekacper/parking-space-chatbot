@@ -58,6 +58,23 @@ def init_db(db_path=DB_PATH):
     conn.commit()
     conn.close()
 
+def get_available_spots(new_start, new_end, db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    capacity = conn.execute(
+        'SELECT capacity FROM parking_config WHERE id = 1'
+    ).fetchone()[0]
+    taken = conn.execute(
+        """
+        SELECT COUNT(*) FROM reservations
+        WHERE start_at < ?
+          AND end_at > ?
+          AND status IN ('pending', 'confirmed')
+        """,
+        (new_end, new_start),
+    ).fetchone()[0]
+    conn.close()
+    return capacity - taken
+
 
 if __name__ == '__main__':
     init_db()

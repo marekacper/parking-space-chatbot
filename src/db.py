@@ -117,8 +117,40 @@ def insert_reservation(
     conn.close()
 
 
-if __name__ == "__main__":
-    init_db()
+def get_pending_reservations(db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    rows = conn.execute(
+        """
+        SELECT reservation_id, first_name, last_name, plate_number, start_at, end_at
+        FROM reservations
+        WHERE status = 'pending'
+        ORDER BY created_at
+        """
+    ).fetchall()
+    conn.close()
+    columns = [
+        "reservation_id",
+        "first_name",
+        "last_name",
+        "plate_number",
+        "start_at",
+        "end_at",
+    ]
+    return [dict(zip(columns, row)) for row in rows]
+
+
+def update_reservation_status(reservation_id, new_status, db_path=DB_PATH):
+    if new_status not in ("confirmed", "rejected"):
+        raise ValueError("new_status must be 'confirmed' or 'rejected'")
+    conn = sqlite3.connect(db_path)
+    cursor = conn.execute(
+        "UPDATE reservations SET status = ? WHERE reservation_id = ? AND status = 'pending'",
+        (new_status, reservation_id),
+    )
+    conn.commit()
+    changed = cursor.rowcount == 1
+    conn.close()
+    return changed
 
 
 def get_price_per_hour(weekday, db_path=DB_PATH):
@@ -128,3 +160,7 @@ def get_price_per_hour(weekday, db_path=DB_PATH):
     ).fetchone()
     conn.close()
     return row[0]
+
+
+if __name__ == "__main__":
+    init_db()

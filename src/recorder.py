@@ -32,7 +32,7 @@ async def record_reservation(name, car_number, period, approved_at):
 
 def record_approved(reservation_id):
     reservation = get_reservation(reservation_id)
-    if reservation_id is None or reservation["status"] != "confirmed":
+    if reservation is None or reservation["status"] != "confirmed":
         return False
     name = f"{reservation['first_name']} {reservation['last_name']}"
     start = to_local_text(reservation["start_at"])

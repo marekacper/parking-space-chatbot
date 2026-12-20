@@ -4,6 +4,8 @@ import httpx
 from dotenv import load_dotenv
 from langchain.tools import tool
 
+from src.validation import to_local_text
+
 load_dotenv()
 
 def api_url(path):
@@ -15,11 +17,15 @@ def api_headers():
 
 @tool
 def list_pending_reservations() -> str:
-    """List parking reservatiions that are waitinig for the administrator's decision."""
+    """List parking reservations that are waiting for the administrator's decision. Times are in Warsaw time."""
     response = httpx.get(api_url("/reservations/pending"), headers=api_headers())
     if response.status_code != 200:
         return f"Could not get reservations, API returned {response.status_code}."
-    return response.text
+    reservations = response.json()
+    for r in reservations:
+        r["start_at"] = to_local_text(r["start_at"])
+        r["end_at"] = to_local_text(r["end_at"])
+    return str(reservations)
 
 @tool
 def decide_reservation(reservation_id: str, decision: str) -> str:

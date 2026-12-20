@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
 from src.db import get_pending_reservations, init_db, update_reservation_status
+from src.recorder import record_approved
 
 load_dotenv()
 
@@ -38,4 +39,14 @@ def decide(reservation_id: str, decision: Decision):
         raise HTTPException(
             status_code=409, detail="Reservation not found or already decided"
         )
-    return {"reservation_id": reservation_id, "status": decision.status}
+    recorded = False
+    if decision.status == "confirmed":
+        try:
+            recorded = record_approved(reservation_id)
+        except Exception:
+            recorded = False
+    return {
+        "reservation_id": reservation_id,
+        "status": decision.status,
+        "recorded": recorded,
+    }

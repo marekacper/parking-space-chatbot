@@ -173,5 +173,22 @@ def get_reservation_status(reservation_id, plate, db_path=DB_PATH):
         return None
     return row[0]
 
+def get_reservation(reservation_id, db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    row = conn.execute(
+        """
+        SELECT first_name, last_name, plate_number, start_at, end_at, status
+        FROM reservations
+        WHERE reservation_id = ?
+        """,
+        (reservation_id,),
+    ).fetchone()
+    conn.close()
+    if row is None:
+        return None
+    columns = ["first_name", "last_name", "plate_number", "start_at", "end_at", "status"]
+    return dict(zip(columns, row))
+
+
 if __name__ == "__main__":
     init_db()

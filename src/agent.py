@@ -3,6 +3,7 @@ from zoneinfo import ZoneInfo
 
 from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver
+from langchain.agents.middleware import PIIMiddleware
 
 from src.config import get_chat_model
 from src.tools import (
@@ -10,6 +11,7 @@ from src.tools import (
     get_price,
     request_reservation,
     search_parking_info,
+    check_reservation_status
 )
 
 SYSTEM_PROMPT = """You are the assistant of National Stadium Parking in Warsaw.
@@ -26,28 +28,32 @@ Rules:
 
 
 def build_agent():
-    today = datetime.now(ZoneInfo('Europe/Warsaw')).strftime('%A, %Y-%m-%d %H:%M')
-    tools = [search_parking_info, check_availability, get_price, request_reservation]
+    today = datetime.now(ZoneInfo("Europe/Warsaw")).strftime("%A, %Y-%m-%d %H:%M")
+    tools = [search_parking_info, check_availability, get_price, request_reservation, check_reservation_status]
     agent = create_agent(
         model=get_chat_model(),
         tools=tools,
         system_prompt=SYSTEM_PROMPT.format(today=today),
         checkpointer=InMemorySaver(),
+        middleware=[
+            PIIMiddleware('credit_card', strategy='redact'),
+            PIIMiddleware('email', strategy='redact'),
+        ],
     )
     return agent
 
 
 def chat():
     agent = build_agent()
-    config = {'configurable': {'thread_id': 'terminal-chat'}}
+    config = {"configurable": {"thread_id": "terminal-chat"}}
 
     while True:
-        text = input('You: ')
-        if text == 'exit':
+        text = input("You: ")
+        if text == "exit":
             break
-        result = agent.invoke({'messages': [{'role': 'user', 'content': text}]}, config)
-        print('Bot:', result['messages'][-1].content)
+        result = agent.invoke({"messages": [{"role": "user", "content": text}]}, config)
+        print("Bot:", result["messages"][-1].content)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     chat()

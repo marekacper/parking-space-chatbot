@@ -162,5 +162,16 @@ def get_price_per_hour(weekday, db_path=DB_PATH):
     return row[0]
 
 
+def get_reservation_status(reservation_id, plate, db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    row = conn.execute(
+        "SELECT status FROM reservations WHERE reservation_id = ? AND plate_number = ?",
+        (reservation_id, plate),
+    ).fetchone()
+    conn.close()
+    if row is None:
+        return None
+    return row[0]
+
 if __name__ == "__main__":
     init_db()

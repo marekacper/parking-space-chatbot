@@ -5,6 +5,7 @@ from src.db import (
     init_db,
     insert_reservation,
     update_reservation_status,
+    get_reservation_status,
 )
 
 def make_db(tmp_path):
@@ -37,3 +38,11 @@ def test_invalid_status_raises(tmp_path):
     db_path = make_db(tmp_path)
     with pytest.raises(ValueError):
         update_reservation_status("r1", "wrong status", db_path)
+
+def test_status_is_returned_for_matching_number_and_plate(tmp_path):
+    db_path = make_db(tmp_path)
+    assert get_reservation_status("r1", "WX12345", db_path) == "pending"
+
+def test_status_is_hidden_for_wrong_plate(tmp_path):
+    db_path = make_db(tmp_path)
+    assert get_reservation_status("r1", "WX99999", db_path) is None

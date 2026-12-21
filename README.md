@@ -2,6 +2,9 @@
 
 A chatbot that answers questions about a parking lot, takes reservation requests, and passes them to a human administrator for approval. Approved reservations are written to a text file through an MCP server. The parking lot and all its data (documents, names, plates) are fictional.
 
+A short presentation with screenshots is located in docs/Parking_chatbot_presentation.pptx.
+
+
 ## Architecture
 
 The whole flow is one LangGraph workflow with four nodes. A customer talks to a RAG agent; when the agent creates a reservation request, the graph stops and waits for the administrator. The decision decides what happens next.
@@ -16,6 +19,7 @@ flowchart TD
     data_recording --> finish
     rejected --> finish
 ```
+
 
 Nodes:
 

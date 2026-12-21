@@ -1,6 +1,7 @@
 import sqlite3
+import os
 
-DB_PATH = "parking.db"
+DB_PATH = os.getenv("PARKING_DB", "parking.db")
 
 RESERVATIONS_SQL = """
 CREATE TABLE IF NOT EXISTS reservations (

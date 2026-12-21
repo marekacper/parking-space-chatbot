@@ -226,3 +226,4 @@ parking.db
 scratch.py
 .vscode/
 approved_reservations.txt
+load_test.db

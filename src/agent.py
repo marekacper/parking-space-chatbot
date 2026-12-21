@@ -27,14 +27,14 @@ Rules:
 - After creating a reservation, tell the user the reservation number and that the administrator still has to confirm it."""
 
 
-def build_agent():
+def build_agent(checkpointer=None):
     today = datetime.now(ZoneInfo("Europe/Warsaw")).strftime("%A, %Y-%m-%d %H:%M")
     tools = [search_parking_info, check_availability, get_price, request_reservation, check_reservation_status]
     agent = create_agent(
         model=get_chat_model(),
         tools=tools,
         system_prompt=SYSTEM_PROMPT.format(today=today),
-        checkpointer=InMemorySaver(),
+        checkpointer=checkpointer,
         middleware=[
             PIIMiddleware('credit_card', strategy='redact'),
             PIIMiddleware('email', strategy='redact'),
@@ -44,7 +44,7 @@ def build_agent():
 
 
 def chat():
-    agent = build_agent()
+    agent = build_agent(InMemorySaver())
     config = {"configurable": {"thread_id": "terminal-chat"}}
 
     while True:

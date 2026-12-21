@@ -1,6 +1,7 @@
+import os
 import sqlite3
 
-DB_PATH = 'parking.db'
+DB_PATH = os.getenv('PARKING_DB', 'parking.db')
 
 RESERVATIONS_SQL = """
 CREATE TABLE IF NOT EXISTS reservations (
@@ -58,6 +59,7 @@ def init_db(db_path=DB_PATH):
     conn.commit()
     conn.close()
 
+
 def get_available_spots(new_start, new_end, db_path=DB_PATH):
     conn = sqlite3.connect(db_path)
     capacity = conn.execute(
@@ -92,8 +94,16 @@ def has_overlapping_reservation(plate, new_start, new_end, db_path=DB_PATH):
     return count > 0
 
 
-def insert_reservation(reservation_id, first_name, last_name, plate, created_at,
-                       start_at, end_at, db_path=DB_PATH):
+def insert_reservation(
+    reservation_id,
+    first_name,
+    last_name,
+    plate,
+    created_at,
+    start_at,
+    end_at,
+    db_path=DB_PATH,
+):
     conn = sqlite3.connect(db_path)
     conn.execute(
         """
@@ -102,11 +112,91 @@ def insert_reservation(reservation_id, first_name, last_name, plate, created_at,
              created_at, start_at, end_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
-        (reservation_id, first_name, last_name, plate,
-         created_at, start_at, end_at),
+        (reservation_id, first_name, last_name, plate, created_at, start_at, end_at),
     )
     conn.commit()
     conn.close()
+
+
+def get_pending_reservations(db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    rows = conn.execute(
+        """
+        SELECT reservation_id, first_name, last_name, plate_number, start_at, end_at
+        FROM reservations
+        WHERE status = 'pending'
+        ORDER BY created_at
+        """
+    ).fetchall()
+    conn.close()
+    columns = [
+        'reservation_id',
+        'first_name',
+        'last_name',
+        'plate_number',
+        'start_at',
+        'end_at',
+    ]
+    return [dict(zip(columns, row)) for row in rows]
+
+
+def update_reservation_status(reservation_id, new_status, db_path=DB_PATH):
+    if new_status not in ('confirmed', 'rejected'):
+        raise ValueError("new_status must be 'confirmed' or 'rejected'")
+    conn = sqlite3.connect(db_path)
+    cursor = conn.execute(
+        "UPDATE reservations SET status = ? WHERE reservation_id = ? AND status = 'pending'",
+        (new_status, reservation_id),
+    )
+    conn.commit()
+    changed = cursor.rowcount == 1
+    conn.close()
+    return changed
+
+
+def get_price_per_hour(weekday, db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    row = conn.execute(
+        'SELECT price_per_hour FROM prices WHERE weekday = ?', (weekday,)
+    ).fetchone()
+    conn.close()
+    return row[0]
+
+
+def get_reservation_status(reservation_id, plate, db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    row = conn.execute(
+        'SELECT status FROM reservations WHERE reservation_id = ? AND plate_number = ?',
+        (reservation_id, plate),
+    ).fetchone()
+    conn.close()
+    if row is None:
+        return None
+    return row[0]
+
+
+def get_reservation(reservation_id, db_path=DB_PATH):
+    conn = sqlite3.connect(db_path)
+    row = conn.execute(
+        """
+        SELECT first_name, last_name, plate_number, start_at, end_at, status
+        FROM reservations
+        WHERE reservation_id = ?
+        """,
+        (reservation_id,),
+    ).fetchone()
+    conn.close()
+    if row is None:
+        return None
+    columns = [
+        'first_name',
+        'last_name',
+        'plate_number',
+        'start_at',
+        'end_at',
+        'status',
+    ]
+    return dict(zip(columns, row))
 
 
 if __name__ == '__main__':

@@ -1,7 +1,7 @@
-import sqlite3
 import os
+import sqlite3
 
-DB_PATH = os.getenv("PARKING_DB", "parking.db")
+DB_PATH = os.getenv('PARKING_DB', 'parking.db')
 
 RESERVATIONS_SQL = """
 CREATE TABLE IF NOT EXISTS reservations (
@@ -49,11 +49,11 @@ def init_db(db_path=DB_PATH):
     conn.execute(PARKING_CONFIG_SQL)
     conn.execute(PRICES_SQL)
     conn.execute(
-        "INSERT OR IGNORE INTO parking_config (id, capacity) VALUES (?, ?)",
+        'INSERT OR IGNORE INTO parking_config (id, capacity) VALUES (?, ?)',
         (1, DEFAULT_CAPACITY),
     )
     conn.executemany(
-        "INSERT OR IGNORE INTO prices (weekday, price_per_hour) VALUES (?, ?)",
+        'INSERT OR IGNORE INTO prices (weekday, price_per_hour) VALUES (?, ?)',
         DEFAULT_PRICES,
     )
     conn.commit()
@@ -63,7 +63,7 @@ def init_db(db_path=DB_PATH):
 def get_available_spots(new_start, new_end, db_path=DB_PATH):
     conn = sqlite3.connect(db_path)
     capacity = conn.execute(
-        "SELECT capacity FROM parking_config WHERE id = 1"
+        'SELECT capacity FROM parking_config WHERE id = 1'
     ).fetchone()[0]
     taken = conn.execute(
         """
@@ -130,18 +130,18 @@ def get_pending_reservations(db_path=DB_PATH):
     ).fetchall()
     conn.close()
     columns = [
-        "reservation_id",
-        "first_name",
-        "last_name",
-        "plate_number",
-        "start_at",
-        "end_at",
+        'reservation_id',
+        'first_name',
+        'last_name',
+        'plate_number',
+        'start_at',
+        'end_at',
     ]
     return [dict(zip(columns, row)) for row in rows]
 
 
 def update_reservation_status(reservation_id, new_status, db_path=DB_PATH):
-    if new_status not in ("confirmed", "rejected"):
+    if new_status not in ('confirmed', 'rejected'):
         raise ValueError("new_status must be 'confirmed' or 'rejected'")
     conn = sqlite3.connect(db_path)
     cursor = conn.execute(
@@ -157,7 +157,7 @@ def update_reservation_status(reservation_id, new_status, db_path=DB_PATH):
 def get_price_per_hour(weekday, db_path=DB_PATH):
     conn = sqlite3.connect(db_path)
     row = conn.execute(
-        "SELECT price_per_hour FROM prices WHERE weekday = ?", (weekday,)
+        'SELECT price_per_hour FROM prices WHERE weekday = ?', (weekday,)
     ).fetchone()
     conn.close()
     return row[0]
@@ -166,13 +166,14 @@ def get_price_per_hour(weekday, db_path=DB_PATH):
 def get_reservation_status(reservation_id, plate, db_path=DB_PATH):
     conn = sqlite3.connect(db_path)
     row = conn.execute(
-        "SELECT status FROM reservations WHERE reservation_id = ? AND plate_number = ?",
+        'SELECT status FROM reservations WHERE reservation_id = ? AND plate_number = ?',
         (reservation_id, plate),
     ).fetchone()
     conn.close()
     if row is None:
         return None
     return row[0]
+
 
 def get_reservation(reservation_id, db_path=DB_PATH):
     conn = sqlite3.connect(db_path)
@@ -187,9 +188,16 @@ def get_reservation(reservation_id, db_path=DB_PATH):
     conn.close()
     if row is None:
         return None
-    columns = ["first_name", "last_name", "plate_number", "start_at", "end_at", "status"]
+    columns = [
+        'first_name',
+        'last_name',
+        'plate_number',
+        'start_at',
+        'end_at',
+        'status',
+    ]
     return dict(zip(columns, row))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     init_db()

@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.db import (
     DB_PATH,
@@ -21,9 +21,15 @@ def create_reservation(first_name, last_name, plate, start_at, end_at, db_path=D
         raise ValueError('No free parking spots in this period.')
 
     reservation_id = str(uuid.uuid4())
-    created_at = datetime.now(timezone.utc).isoformat()
+    created_at = datetime.now(UTC).isoformat()
     insert_reservation(
-        reservation_id, first_name, last_name, plate,
-        created_at, start_at, end_at, db_path,
+        reservation_id,
+        first_name,
+        last_name,
+        plate,
+        created_at,
+        start_at,
+        end_at,
+        db_path,
     )
     return reservation_id

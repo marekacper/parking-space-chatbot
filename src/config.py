@@ -8,6 +8,7 @@ load_dotenv()
 CHAT_MODEL = 'gpt-4o-mini'
 EMBEDDING_MODEL = 'text-embedding-3-large'
 
+
 def proxy_headers():
     session_id = os.getenv('PROXY_SESSION_ID')
     return {'x-session-id': session_id} if session_id else None

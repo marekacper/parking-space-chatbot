@@ -18,11 +18,13 @@ def load_chunks(data_dir=DATA_DIR):
         for part in parts[1:]:
             header, _, body = part.partition('\n')
             header = header.strip()
-            chunks.append({
-                'source': path.name,
-                'section': header,
-                'text': f'{header}\n{body.strip()}',
-            })
+            chunks.append(
+                {
+                    'source': path.name,
+                    'section': header,
+                    'text': f'{header}\n{body.strip()}',
+                }
+            )
     return chunks
 
 
